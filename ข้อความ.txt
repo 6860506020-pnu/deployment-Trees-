@@ -1,0 +1,59 @@
+class Node {
+    constructor(value) {
+        this.value = value;
+        this.left = null;
+        this.right = null;
+    }
+}
+
+let root = null;
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function addNode() {
+    const val = parseInt(document.getElementById('nodeValue').value);
+    if (isNaN(val)) return;
+    
+    root = insert(root, val);
+    drawTree();
+}
+
+function insert(node, val) {
+    if (!node) return new Node(val);
+    if (val < node.value) node.left = insert(node.left, val);
+    else node.right = insert(node.right, val);
+    return node;
+}
+
+function drawNode(node, x, y, spacing) {
+    if (!node) return;
+
+    if (node.left) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - spacing, y + 60);
+        ctx.stroke();
+        drawNode(node.left, x - spacing, y + 60, spacing / 1.5);
+    }
+
+    if (node.right) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + spacing, y + 60);
+        ctx.stroke();
+        drawNode(node.right, x + spacing, y + 60, spacing / 1.5);
+    }
+
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, 2 * Math.PI);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#000";
+    ctx.fillText(node.value, x - 5, y + 5);
+}
+
+function drawTree() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawNode(root, canvas.width / 2, 40, 150);
+}
